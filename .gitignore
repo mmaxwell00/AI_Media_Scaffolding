@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Models & generated audio
+*.wav
+*.m4a
+*.safetensors
+*.gguf
+models/
+
+# Env & secrets
+.env
+.env.*
+
+# macOS
+.DSStore
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

@@ -1,0 +1,286 @@
+<title>Voice Audition — Local TTS for the Mac Agent</title>
+<style>
+  :root{
+    --ground:#EDF1F0; --panel:#FFFFFF; --line:#D3DCDA; --line-soft:#E3EAE8;
+    --ink:#0F1817; --ink-2:#48605C; --ink-3:#7C918D;
+    --accent:#0C8577; --accent-soft:#D6EBE7; --signal:#B4762A; --signal-soft:#F2E4CE;
+    --shadow:0 1px 2px rgba(15,24,23,.05), 0 8px 24px -14px rgba(15,24,23,.22);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0B1211; --panel:#121C1A; --line:#233330; --line-soft:#1A2624;
+      --ink:#E6EEEC; --ink-2:#9DB2AE; --ink-3:#6C817D;
+      --accent:#3ECEB8; --accent-soft:#16332E; --signal:#E0A54E; --signal-soft:#33270F;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#EDF1F0; --panel:#FFFFFF; --line:#D3DCDA; --line-soft:#E3EAE8;
+    --ink:#0F1817; --ink-2:#48605C; --ink-3:#7C918D;
+    --accent:#0C8577; --accent-soft:#D6EBE7; --signal:#B4762A; --signal-soft:#F2E4CE;
+    --shadow:0 1px 2px rgba(15,24,23,.05), 0 8px 24px -14px rgba(15,24,23,.22);
+  }
+  :root[data-theme="dark"]{
+    --ground:#0B1211; --panel:#121C1A; --line:#233330; --line-soft:#1A2624;
+    --ink:#E6EEEC; --ink-2:#9DB2AE; --ink-3:#6C817D;
+    --accent:#3ECEB8; --accent-soft:#16332E; --signal:#E0A54E; --signal-soft:#33270F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.8);
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--ground);color:var(--ink);font-family:var(--body);
+       line-height:1.55;-webkit-font-smoothing:antialiased;margin:0;padding:0}
+  .wrap{max-width:900px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(16px,4vw,32px) 80px;
+        display:flex;flex-direction:column;gap:40px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+           color:var(--ink-3);margin:0}
+  h1{font-family:var(--mono);font-size:clamp(26px,4.6vw,40px);line-height:1.1;letter-spacing:-.02em;
+     font-weight:600;margin:10px 0 0;text-wrap:balance}
+  h2{font-family:var(--mono);font-size:13px;letter-spacing:.13em;text-transform:uppercase;
+     color:var(--ink-2);font-weight:600;margin:0}
+  p{margin:0;color:var(--ink-2)}
+  .lede{max-width:64ch;margin-top:14px;font-size:16px}
+
+  .script{margin-top:22px;padding:16px 20px;background:var(--panel);border:1px solid var(--line);
+          border-left:3px solid var(--accent);border-radius:3px;box-shadow:var(--shadow)}
+  .script .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+               color:var(--ink-3);display:block;margin-bottom:6px}
+  .script q{font-size:16px;color:var(--ink);quotes:"\201C" "\201D"}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;
+        box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+  .card-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .card h3{font-family:var(--mono);font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .verdict{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+           padding:3px 8px;border-radius:2px;white-space:nowrap}
+  .verdict.fast{background:var(--accent-soft);color:var(--accent)}
+  .verdict.rich{background:var(--signal-soft);color:var(--signal)}
+  .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;
+         font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .specs dt{color:var(--ink-3);font-size:11px;letter-spacing:.06em;text-transform:uppercase;align-self:center}
+  .specs dd{margin:0;color:var(--ink)}
+  .card p{font-size:13.5px;line-height:1.5}
+
+  .group{display:flex;flex-direction:column;gap:2px}
+  .group-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .group-hd .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);
+                  font-variant-numeric:tabular-nums}
+
+  .row{display:grid;grid-template-columns:40px minmax(120px,1.1fr) 2fr auto auto;
+       align-items:center;gap:14px;padding:11px 14px;background:var(--panel);
+       border:1px solid var(--line-soft);border-bottom:none;text-align:left;width:100%;
+       font:inherit;color:inherit;cursor:pointer;transition:background .12s,border-color .12s}
+  .group .row:first-of-type{border-radius:4px 4px 0 0}
+  .group .row:last-of-type{border-bottom:1px solid var(--line-soft);border-radius:0 0 4px 4px}
+  .row:hover{background:var(--accent-soft)}
+  .row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .row.playing{background:var(--accent-soft);border-color:var(--accent)}
+
+  .play{width:26px;height:26px;border-radius:50%;border:1px solid var(--ink-3);
+        display:grid;place-items:center;color:var(--ink-2);flex-shrink:0;transition:.12s}
+  .row:hover .play,.row.playing .play{border-color:var(--accent);color:var(--accent)}
+  .row.playing .play{background:var(--accent);color:var(--panel)}
+  .play svg{width:11px;height:11px;fill:currentColor}
+
+  .vmeta{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .vname{font-family:var(--mono);font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+  .vdesc{font-size:12px;color:var(--ink-3)}
+
+  .wave{display:flex;align-items:center;gap:1.5px;height:26px;min-width:0}
+  .wave i{flex:1;background:var(--ink-3);opacity:.4;border-radius:1px;min-height:2px;
+          transition:background .1s,opacity .1s}
+  .row.playing .wave i.lit{background:var(--accent);opacity:1}
+
+  .chip{font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;
+        padding:3px 7px;border-radius:2px;white-space:nowrap}
+  .chip.fast{background:var(--accent-soft);color:var(--accent)}
+  .chip.slow{background:var(--signal-soft);color:var(--signal)}
+
+  .star{background:none;border:none;padding:4px;cursor:pointer;color:var(--ink-3);
+        display:grid;place-items:center;border-radius:3px}
+  .star:hover{color:var(--signal)}
+  .star:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .star svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .star.on{color:var(--signal)}
+  .star.on svg{fill:currentColor}
+
+  .shortlist{background:var(--panel);border:1px dashed var(--line);border-radius:4px;
+             padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+  .shortlist .picks{font-family:var(--mono);font-size:13px;color:var(--ink);
+                    display:flex;flex-wrap:wrap;gap:8px}
+  .shortlist .picks span{background:var(--signal-soft);color:var(--signal);
+                         padding:3px 9px;border-radius:2px}
+  .shortlist .empty{font-size:13.5px;color:var(--ink-3)}
+
+  footer{border-top:1px solid var(--line);padding-top:24px;display:flex;flex-direction:column;gap:12px}
+  footer p{font-size:14px;max-width:66ch}
+  code{font-family:var(--mono);font-size:.9em;background:var(--line-soft);
+       padding:1.5px 5px;border-radius:2px;color:var(--ink)}
+  @media (max-width:640px){
+    .row{grid-template-columns:34px 1fr auto auto;gap:10px;padding:10px}
+    .wave{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Local TTS audition · Apple M4 Pro · 24 GB</p>
+    <h1>Eighteen voices, all running on your machine</h1>
+    <p class="lede">Every clip below was generated locally through MLX — no cloud, no API key. Same sentence,
+      same hardware, so what you hear is what the agent would actually sound like. Star the ones you like;
+      the shortlist collects at the bottom.</p>
+    <div class="script">
+      <span class="lbl">Test script</span>
+      <q>Good morning. I pulled the overnight build logs — two tests are failing, both in the auth module. Want me to walk through them?</q>
+    </div>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section style="display:flex;flex-direction:column;gap:32px" id="groups"></section>
+
+  <section class="shortlist">
+    <h2>Your shortlist</h2>
+    <div id="picks" class="empty">Nothing starred yet — tap the star on any voice you'd be happy hearing fifty times a day.</div>
+  </section>
+
+  <footer>
+    <h2>How to pick</h2>
+    <p>Naturalness and latency trade against each other, so judge on the interaction you'll actually have.
+      For quick back-and-forth — status checks, confirmations, short answers — Kokoro's speed matters more
+      than its slight flatness. For longer explanations where you're listening rather than conversing,
+      Orpheus's prosody earns its extra second.</p>
+    <p>The clips are on disk at <code>~/Claude/voice-agent/voicelab/</code> if you want to replay them
+      outside this page. Regenerate with different text via <code>gen_samples.py</code>.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/;
+const $ = (s,r=document)=>r.querySelector(s);
+const PLAY = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 10 10"><path d="M2 1h2.4v8H2zM5.6 1H8v8H5.6z"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+
+let audio = null, current = null;
+const starred = new Set(JSON.parse(localStorage.getItem('voice-picks') || '[]'));
+
+/* Engine summary cards */
+const engines = [...new Set(DATA.voices.map(v=>v.engine))];
+const stats = {};
+for (const e of engines) {
+  const vs = DATA.voices.filter(v=>v.engine===e);
+  stats[e] = {
+    count: vs.length,
+    rt: Math.max(...vs.map(v=>v.realtime_x)),
+    meta: DATA.engines[e] || {}
+  };
+}
+$('#cards').innerHTML = engines.map(e=>{
+  const s = stats[e], fast = s.rt >= 5;
+  return `<article class="card">
+    <div class="card-top">
+      <h3>${e}</h3>
+      <span class="verdict ${fast?'fast':'rich'}">${fast?'low latency':'high fidelity'}</span>
+    </div>
+    <dl class="specs">
+      <dt>Speed</dt><dd>${s.rt}× realtime</dd>
+      <dt>Size</dt><dd>${s.meta.params||'—'}</dd>
+      <dt>Voices</dt><dd>${s.count} sampled</dd>
+      <dt>Cloning</dt><dd>${s.meta.clone?'yes':'fixed voices only'}</dd>
+      <dt>License</dt><dd>${s.meta.license||'—'}</dd>
+    </dl>
+    <p>${s.meta.note||''}</p>
+  </article>`;
+}).join('');
+
+/* Voice rows */
+$('#groups').innerHTML = engines.map(e=>{
+  const vs = DATA.voices.filter(v=>v.engine===e);
+  const s = stats[e];
+  return `<div class="group">
+    <div class="group-hd"><h2>${e}</h2>
+      <span class="meta">${s.rt}× realtime · ${vs.length} voices</span></div>
+    ${vs.map(v=>{
+      const fast = v.realtime_x >= 5;
+      return `<button class="row" data-id="${v.file}" aria-label="Play ${v.voice}">
+        <span class="play">${PLAY}</span>
+        <span class="vmeta"><span class="vname">${v.voice}</span><span class="vdesc">${v.desc}</span></span>
+        <span class="wave">${v.env.map(h=>`<i style="height:${Math.max(8,h)}%"></i>`).join('')}</span>
+        <span class="chip ${fast?'fast':'slow'}" title="realtime factor">${v.realtime_x}×</span>
+        <span class="star ${starred.has(v.file)?'on':''}" role="checkbox"
+              tabindex="0" aria-checked="${starred.has(v.file)}"
+              data-star="${v.file}" aria-label="Star ${v.voice}">${STAR}</span>
+      </button>`;
+    }).join('')}
+  </div>`;
+}).join('');
+
+function stop(){
+  if (audio){ audio.pause(); audio = null; }
+  if (current){
+    current.classList.remove('playing');
+    $('.play', current).innerHTML = PLAY;
+    current.querySelectorAll('.wave i').forEach(b=>b.classList.remove('lit'));
+    current = null;
+  }
+}
+
+function play(row){
+  const v = DATA.voices.find(x=>x.file===row.dataset.id);
+  stop();
+  current = row;
+  row.classList.add('playing');
+  $('.play', row).innerHTML = PAUSE;
+  const bars = [...row.querySelectorAll('.wave i')];
+  audio = new Audio(v.audio);
+  audio.addEventListener('timeupdate', ()=>{
+    const p = audio.currentTime / (audio.duration || v.audio_s);
+    const n = Math.floor(p * bars.length);
+    bars.forEach((b,i)=>b.classList.toggle('lit', i <= n));
+  });
+  audio.addEventListener('ended', stop);
+  audio.play();
+}
+
+document.addEventListener('click', e=>{
+  const star = e.target.closest('[data-star]');
+  if (star){
+    e.stopPropagation();
+    const id = star.dataset.star;
+    starred.has(id) ? starred.delete(id) : starred.add(id);
+    star.classList.toggle('on', starred.has(id));
+    star.setAttribute('aria-checked', starred.has(id));
+    localStorage.setItem('voice-picks', JSON.stringify([...starred]));
+    renderPicks();
+    return;
+  }
+  const row = e.target.closest('.row');
+  if (!row) return;
+  (current === row) ? stop() : play(row);
+});
+
+document.addEventListener('keydown', e=>{
+  const star = e.target.closest('[data-star]');
+  if (star && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); star.click(); }
+});
+
+function renderPicks(){
+  const el = $('#picks');
+  if (!starred.size){
+    el.className = 'empty';
+    el.textContent = "Nothing starred yet — tap the star on any voice you'd be happy hearing fifty times a day.";
+    return;
+  }
+  el.className = 'picks';
+  el.innerHTML = [...starred].map(id=>{
+    const v = DATA.voices.find(x=>x.file===id);
+    return v ? `<span>${v.voice} · ${v.engine}</span>` : '';
+  }).join('');
+}
+renderPicks();
+</script>
