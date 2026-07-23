@@ -38,8 +38,9 @@ design is agreed.
 ## 2. The decision this design encodes
 
 The look was chosen through a local audition: nine concept portraits of one identity — a
-25-year-old brunette — rendered on-device across three styles (see
-[`tools/avatar_concepts/`](../tools/avatar_concepts/)). Ranked preference:
+25-year-old brunette — rendered on-device across three styles (harness in
+[`tools/avatar_concepts/`](../tools/avatar_concepts/), the generated concepts in
+[`assets/concepts/`](../assets/concepts/)). Ranked preference:
 
 | Rank | Look | Style | Role in this design |
 |---|---|---|---|

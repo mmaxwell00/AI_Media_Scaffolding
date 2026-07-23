@@ -11,13 +11,19 @@ pipeline's audio and phoneme stream and adds a face.
 
 ## The look
 
-Chosen through a local, on-device audition of nine concept portraits (one identity — a
-25-year-old brunette — across three styles). Ranked preference, which doubles as a
-**risk ladder**:
+Chosen through a local, on-device audition of nine concept portraits — one identity, a
+**25-year-old brunette**, rendered across three styles so the choice was about style, not
+three different people. All nine are in [`assets/concepts/`](assets/concepts/).
 
-1. **Photoreal** — primary target (highest fidelity, hardest to run locally in real time)
-2. **Ready Player Me / 3D** — guaranteed-real-time local fallback
-3. **Stylized 2D** — alternate brand direction
+The ranked preference doubles as a **risk ladder** (see the [architecture](docs/ARCHITECTURE.md#2-the-decision-this-design-encodes)):
+
+| 1 · Photoreal C — primary target | 2 · 3D B — local fallback | 3 · 2D B — alt direction |
+|:---:|:---:|:---:|
+| ![Photoreal C](assets/concepts/photoreal_3.jpg) | ![3D B](assets/concepts/rpm_2.jpg) | ![2D B](assets/concepts/illus_2.jpg) |
+| Highest fidelity; hardest to run locally in real time | Guaranteed real-time & local, near-zero compute | Brandable middle ground, art-gated |
+
+**Photoreal C** is the identity we build toward; **3D B** is the guaranteed-to-work
+fallback if real-time photoreal can't hold up on-device.
 
 ## How it works
 
