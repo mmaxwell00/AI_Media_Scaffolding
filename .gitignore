@@ -13,6 +13,15 @@ venv/
 *.gguf
 models/
 
+# Generated audition working dirs / built pages (regenerate locally)
+voicelab/
+avatarlab/
+voice-audition.html
+avatar-concepts.html
+voices.json
+avatars.json
+# Note: avatar/assets/source.png IS a committed asset (produced in build Phase 1)
+
 # Env & secrets
 .env
 .env.*

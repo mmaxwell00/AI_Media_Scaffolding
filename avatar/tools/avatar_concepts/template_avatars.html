@@ -1,0 +1,177 @@
+<title>Avatar Concepts — Digital Face for the AI Assistant</title>
+<style>
+  :root{
+    --ground:#EDF1F0; --panel:#FFFFFF; --line:#D3DCDA; --line-soft:#E3EAE8;
+    --ink:#0F1817; --ink-2:#48605C; --ink-3:#7C918D;
+    --accent:#0C8577; --accent-soft:#D6EBE7; --signal:#B4762A; --signal-soft:#F2E4CE;
+    --shadow:0 1px 2px rgba(15,24,23,.05), 0 10px 30px -16px rgba(15,24,23,.28);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0B1211; --panel:#121C1A; --line:#233330; --line-soft:#1A2624;
+      --ink:#E6EEEC; --ink-2:#9DB2AE; --ink-3:#6C817D;
+      --accent:#3ECEB8; --accent-soft:#16332E; --signal:#E0A54E; --signal-soft:#33270F;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.85);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#EDF1F0; --panel:#FFFFFF; --line:#D3DCDA; --line-soft:#E3EAE8;
+    --ink:#0F1817; --ink-2:#48605C; --ink-3:#7C918D;
+    --accent:#0C8577; --accent-soft:#D6EBE7; --signal:#B4762A; --signal-soft:#F2E4CE;
+    --shadow:0 1px 2px rgba(15,24,23,.05), 0 10px 30px -16px rgba(15,24,23,.28);
+  }
+  :root[data-theme="dark"]{
+    --ground:#0B1211; --panel:#121C1A; --line:#233330; --line-soft:#1A2624;
+    --ink:#E6EEEC; --ink-2:#9DB2AE; --ink-3:#6C817D;
+    --accent:#3ECEB8; --accent-soft:#16332E; --signal:#E0A54E; --signal-soft:#33270F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px -18px rgba(0,0,0,.85);
+  }
+  *{box-sizing:border-box}
+  body{background:var(--ground);color:var(--ink);font-family:var(--body);line-height:1.55;
+       -webkit-font-smoothing:antialiased;margin:0}
+  .wrap{max-width:1040px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(16px,4vw,32px) 80px;
+        display:flex;flex-direction:column;gap:44px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+           color:var(--ink-3);margin:0}
+  h1{font-family:var(--mono);font-size:clamp(26px,4.6vw,40px);line-height:1.1;letter-spacing:-.02em;
+     font-weight:600;margin:10px 0 0;text-wrap:balance}
+  .lede{max-width:66ch;margin-top:14px;font-size:16px;color:var(--ink-2)}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .group{display:flex;flex-direction:column;gap:16px}
+  .group-hd{display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--accent);
+            padding-left:14px}
+  .group-hd .row1{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .group-hd h2{font-family:var(--mono);font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .group-hd .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+                 padding:3px 8px;border-radius:2px}
+  .tag.win{background:var(--accent-soft);color:var(--accent)}
+  .tag.mid{background:var(--signal-soft);color:var(--signal)}
+  .tag.hard{background:var(--line-soft);color:var(--ink-2)}
+  .group-hd p{margin:0;font-size:13.5px;color:var(--ink-3);max-width:70ch}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;
+        box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .imgwrap{position:relative;aspect-ratio:3/4;background:var(--line-soft)}
+  .imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .imgwrap button.zoom{position:absolute;inset:0;border:none;background:transparent;cursor:zoom-in;width:100%;height:100%}
+  .card-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;
+           border-top:1px solid var(--line-soft)}
+  .card-ft .name{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+  .star{background:none;border:none;padding:3px;cursor:pointer;color:var(--ink-3);display:grid;
+        place-items:center;border-radius:4px}
+  .star:hover{color:var(--signal)}
+  .star:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .star.on{color:var(--signal)}
+  .star.on svg{fill:currentColor}
+
+  .shortlist{background:var(--panel);border:1px dashed var(--line);border-radius:6px;
+             padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+  .shortlist h2{font-family:var(--mono);font-size:13px;letter-spacing:.13em;text-transform:uppercase;
+                color:var(--ink-2);margin:0}
+  .shortlist .picks{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:13px}
+  .shortlist .picks span{background:var(--signal-soft);color:var(--signal);padding:3px 9px;border-radius:2px}
+  .shortlist .empty{font-size:13.5px;color:var(--ink-3)}
+
+  footer{border-top:1px solid var(--line);padding-top:22px;display:flex;flex-direction:column;gap:10px}
+  footer p{font-size:13.5px;color:var(--ink-2);max-width:70ch;margin:0}
+  code{font-family:var(--mono);font-size:.9em;background:var(--line-soft);padding:1.5px 5px;border-radius:2px}
+
+  .lb{position:fixed;inset:0;background:rgba(8,14,13,.86);display:none;place-items:center;z-index:50;padding:24px;cursor:zoom-out}
+  .lb.on{display:grid}
+  .lb img{max-width:min(92vw,640px);max-height:90vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Avatar concepts · generated locally on Apple M4 Pro</p>
+    <h1>Three ways the assistant could look</h1>
+    <p class="lede">Same person throughout — a <b>25-year-old brunette</b> — rendered in the three
+      approaches from the feasibility study, so you're comparing the <b>style</b>, not three different
+      faces. Every image was generated on-device with FLUX.1-schnell through MLX; nothing was made in
+      the cloud. Star the looks you like — they collect at the bottom.</p>
+  </header>
+
+  <section id="groups" style="display:flex;flex-direction:column;gap:40px"></section>
+
+  <section class="shortlist">
+    <h2>Your shortlist</h2>
+    <div id="picks" class="empty">Nothing starred yet — tap the star on any look you'd want as the assistant's face.</div>
+  </section>
+
+  <footer>
+    <h2 style="font-family:var(--mono);font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);margin:0">Note</h2>
+    <p>These are <b>static concept portraits</b> — the identity, not yet the moving avatar. Once you pick a
+      direction, the chosen still becomes the source image that a lip-sync engine (MuseTalk for photoreal,
+      or a rigged model for 3D) drives from your Kokoro voice.</p>
+    <p>Full-res PNGs are on disk at <code>~/Claude/voice-agent/avatarlab/</code>. Regenerate or vary any
+      look with <code>gen_avatars.sh</code>.</p>
+  </footer>
+</div>
+
+<div class="lb" id="lb"><img id="lbimg" alt=""></div>
+
+<script>
+const DATA = /*__DATA__*/;
+const $ = (s,r=document)=>r.querySelector(s);
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+const starred = new Set(JSON.parse(localStorage.getItem('avatar-picks')||'[]'));
+
+$('#groups').innerHTML = DATA.groups.map(g=>`
+  <div class="group">
+    <div class="group-hd">
+      <div class="row1"><h2>${g.title}</h2><span class="tag ${g.tagClass}">${g.tag}</span></div>
+      <p>${g.note}</p>
+    </div>
+    <div class="grid">
+      ${g.items.map(it=>`
+        <div class="card">
+          <div class="imgwrap">
+            <img src="${it.img}" alt="${it.name}" loading="lazy">
+            <button class="zoom" data-img="${it.img}" aria-label="Enlarge ${it.name}"></button>
+          </div>
+          <div class="card-ft">
+            <span class="name">${it.name}</span>
+            <button class="star ${starred.has(it.id)?'on':''}" data-star="${it.id}"
+              role="checkbox" aria-checked="${starred.has(it.id)}" aria-label="Star ${it.name}">${STAR}</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`).join('');
+
+const allItems = DATA.groups.flatMap(g=>g.items.map(it=>({...it, group:g.title})));
+
+document.addEventListener('click', e=>{
+  const star = e.target.closest('[data-star]');
+  if (star){
+    const id = star.dataset.star;
+    starred.has(id) ? starred.delete(id) : starred.add(id);
+    star.classList.toggle('on', starred.has(id));
+    star.setAttribute('aria-checked', starred.has(id));
+    localStorage.setItem('avatar-picks', JSON.stringify([...starred]));
+    renderPicks();
+    return;
+  }
+  const z = e.target.closest('[data-img]');
+  if (z){ $('#lbimg').src = z.dataset.img; $('#lb').classList.add('on'); return; }
+  if (e.target.closest('#lb')){ $('#lb').classList.remove('on'); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#lb').classList.remove('on'); });
+
+function renderPicks(){
+  const el = $('#picks');
+  if (!starred.size){ el.className='empty';
+    el.textContent = "Nothing starred yet — tap the star on any look you'd want as the assistant's face."; return; }
+  el.className='picks';
+  el.innerHTML = [...starred].map(id=>{
+    const it = allItems.find(x=>x.id===id);
+    return it ? `<span>${it.name} · ${it.group.split('—')[0].trim()}</span>` : '';
+  }).join('');
+}
+renderPicks();
+</script>

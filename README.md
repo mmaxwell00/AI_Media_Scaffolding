@@ -13,7 +13,7 @@ keeping.
 | Project | What it is | Status |
 |---|---|---|
 | [**voice-agent**](voice-agent/) | Wake-word voice assistant for a MacBook — on-device STT/TTS/LLM, escalating to the Claude Agent SDK for tools and reasoning | 🟢 Design complete |
-| _video_ | Architecture for AI video generation / editing / pipeline work | ⚪ Planned |
+| [**avatar**](avatar/) | Real-time photorealistic talking-head avatar for the assistant — lip-synced on-device to the Kokoro voice, with a 3D fallback | 🟡 Design in progress |
 | _other media_ | Additional AI media scaffolding — images, audio, multimodal | ⚪ Ideas |
 
 ## What "scaffolding" means here
@@ -40,10 +40,14 @@ Recurring themes across these projects:
 AI_Media_Scaffolding/
 ├── README.md              → this index
 ├── LICENSE                → Apache-2.0
-└── voice-agent/           → first project: local wake-word voice assistant
+├── voice-agent/           → local wake-word voice assistant
+│   ├── README.md
+│   ├── docs/ARCHITECTURE.md
+│   └── tools/voice_audition/
+└── avatar/                → real-time talking-head avatar for the assistant
     ├── README.md
     ├── docs/ARCHITECTURE.md
-    └── tools/voice_audition/
+    └── tools/avatar_concepts/
 ```
 
 New projects are added as sibling directories, each with its own README and design doc.
